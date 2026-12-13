@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax-check JavaScript modules
+        run: |
+          node --check data/projects.js
+          node --check assets/app.js
+      - name: Verify project previews and HTML assets
+        run: |
+          node --input-type=module - <<'JS'
+          import { existsSync, readFileSync } from 'node:fs';
+          import { PROJECTS } from './data/projects.js';
+
+          if (PROJECTS.length < 8) throw new Error('Expected at least 8 projects');
+          for (const p of PROJECTS) {
+            if (!existsSync(p.preview)) throw new Error(`Missing preview: ${p.preview}`);
+          }
+          const html = readFileSync('index.html', 'utf8');
+          for (const asset of ['assets/favicon.svg', 'assets/avatar.jpg', 'assets/style.css', 'assets/app.js']) {
+            if (!html.includes(asset) || !existsSync(asset)) throw new Error(`Missing asset: ${asset}`);
+          }
+          console.log(`Verified ${PROJECTS.length} project entries and all static assets.`);
+          JS
