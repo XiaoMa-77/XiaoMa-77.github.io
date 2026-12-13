@@ -377,15 +377,15 @@ html[data-theme="midnight"] .icon-moon { display: none; }
 
 .hero-title {
   margin: 0 0 18px;
-  font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+  font-size: clamp(2.05rem, 3.5vw, 2.95rem);
   font-weight: 800;
-  line-height: 1.16;
+  line-height: 1.18;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 html[lang="zh-CN"] .title-tail {
-  display: inline-block;
+  display: block;
 }
 
 .gradient-text {
