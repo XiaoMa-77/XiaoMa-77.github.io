@@ -23,7 +23,10 @@ jobs:
           import { existsSync, readFileSync } from 'node:fs';
           import { PROJECTS } from './data/projects.js';
 
-          if (PROJECTS.length < 8) throw new Error('Expected at least 8 projects');
+          const expected = ['codex-bridges','academic-ppt','conveyor-vision-sorter','cloudflow','openharmony-equipment-orchestrator'];
+          if (PROJECTS.map(p => p.id).join('|') !== expected.join('|')) throw new Error('Unexpected portfolio projects');
+          const privateProject = PROJECTS.find(p => p.private);
+          if (PROJECTS.filter(p => p.private).length !== 1 || privateProject.repoUrl || privateProject.cloneCmd) throw new Error('Private project must not expose source links');
           for (const p of PROJECTS) {
             if (!existsSync(p.preview)) throw new Error(`Missing preview: ${p.preview}`);
           }

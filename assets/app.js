@@ -2,7 +2,7 @@ import { CATEGORIES, I18N, PILLARS, PROFILE, PROJECTS } from '../data/projects.j
 
 const STORAGE_THEME = 'xiaoma_site_theme';
 const STORAGE_LANG = 'xiaoma_site_lang';
-const CACHE_GH_KEY = 'xiaoma_gh_repos_v1';
+const CACHE_GH_KEY = 'xiaoma_gh_repos_v2';
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
 const state = {
@@ -177,6 +177,19 @@ function renderProjects() {
   empty.hidden = list.length > 0;
 
   for (const p of list) {
+    if (p.private) {
+      const privateCard=el('article',{class:'project-card private-project','data-id':p.id},[
+        el('div',{class:'card-media private-media'},[
+          el('div',{class:'card-media-badges'},[el('span',{class:'badge-glass',text:t('privateLabel')})]),
+          el('img',{src:p.preview,alt:t('privateLabel'),loading:'eager',decoding:'async'})
+        ]),
+        el('div',{class:'card-body'},[
+          el('h3',{class:'card-title',text:p.title}),
+          el('p',{class:'card-subtitle',text:t('privateDesc')})
+        ])
+      ]);
+      grid.appendChild(privateCard); continue;
+    }
     const mediaBadges = [el('span', { class: 'badge-glass', text: p.version })];
     if (p.liveUrl) mediaBadges.push(el('span', { class: 'badge-glass badge-live', text: 'LIVE' }));
 
@@ -278,7 +291,7 @@ function showToast(msg) {
 
 function openModal(id, saveFocus = true) {
   const p = state.projects.find(item => item.id === id);
-  if (!p) return;
+  if (!p || p.private) return;
   if (saveFocus) state.lastFocused = document.activeElement;
   state.activeModalId = id;
 
@@ -306,7 +319,7 @@ function openModal(id, saveFocus = true) {
   }
   links.appendChild(el('a', { class: p.liveUrl ? 'btn btn-secondary' : 'btn btn-primary', href: p.repoUrl, target: '_blank', rel: 'noopener', text: `${t('modalOpenRepo')} ↗` }));
   links.appendChild(el('a', { class: 'btn btn-secondary', href: p.releaseUrl, target: '_blank', rel: 'noopener', text: `${t('modalOpenRelease')} (${p.version})` }));
-  links.appendChild(el('a', { class: 'btn btn-ghost', href: p.enReadmeUrl, target: '_blank', rel: 'noopener', text: t('modalOpenEn') }));
+  if (p.enReadmeUrl) links.appendChild(el('a', { class: 'btn btn-ghost', href: p.enReadmeUrl, target: '_blank', rel: 'noopener', text: t('modalOpenEn') }));
   links.appendChild(el('a', { class: 'btn btn-ghost', href: p.zhReadmeUrl, target: '_blank', rel: 'noopener', text: t('modalOpenZh') }));
 
   $('projectModal').hidden = false;
@@ -504,6 +517,7 @@ async function hydrateFromGitHub() {
     const byName = new Map(data.map(r => [r.name, r]));
     let changed = false;
     for (const p of state.projects) {
+      if (p.private) continue;
       const live = byName.get(p.repo);
       if (!live) continue;
       if (typeof live.stargazers_count === 'number' && live.stargazers_count !== p.stars) {

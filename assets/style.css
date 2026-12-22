@@ -1412,3 +1412,9 @@ html[data-theme="midnight"] .badge-glass {
     transform: none;
   }
 }
+
+/* A private title-only card has no action or source link. */
+.private-project .card-media {cursor:default;}
+.private-project .card-body {padding-bottom:28px;}
+.private-project .card-subtitle {margin-top:10px;}
+.private-project .card-media img {object-fit:cover;}
